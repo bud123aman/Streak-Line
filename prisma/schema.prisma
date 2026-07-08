@@ -1,0 +1,89 @@
+// Prisma schema for Streakline
+// Default datasource is SQLite for zero-config local/demo use.
+// For production, swap provider to "postgresql" and point DATABASE_URL
+// at Postgres (Supabase/Neon/Railway) — no other changes needed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  passwordHash         String
+  name                 String
+  plan                 String    @default("free") // "free" | "pro"
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?
+  subscriptionStatus   String? // active | canceled | past_due | incomplete
+  createdAt            DateTime  @default(now())
+
+  habits      Habit[]
+  checkIns    CheckIn[]
+  memberships TeamMembership[]
+  ownedTeams  Team[]           @relation("TeamOwner")
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  inviteCode String  @unique
+  ownerId   String
+  owner     User     @relation("TeamOwner", fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+
+  members TeamMembership[]
+  habits  Habit[]
+}
+
+model TeamMembership {
+  teamId   String
+  userId   String
+  role     String   @default("member") // "owner" | "member"
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+}
+
+model Habit {
+  id        String   @id @default(cuid())
+  title     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+
+  checkIns CheckIn[]
+
+  @@index([userId])
+  @@index([teamId])
+}
+
+model CheckIn {
+  id          String   @id @default(cuid())
+  habitId     String
+  habit       Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkInDate String   // stored as "YYYY-MM-DD", computed from client-declared timezone
+  createdAt   DateTime @default(now())
+
+  @@unique([habitId, userId, checkInDate])
+  @@index([userId, checkInDate])
+}
+
+// Tracks processed Stripe webhook event IDs for idempotency
+model ProcessedStripeEvent {
+  id        String   @id // stripe event id
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  scrollbar-color: #1B2436 #000000;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-black text-chalk-50 font-body;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid #22D3EE;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Faint structural grid — "instrumentation" texture, not decoration */
+.instrument-grid {
+  background-image:
+    linear-gradient(rgba(34,211,238,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Glass panel base used across cards/nav */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(12,17,25,0.7), rgba(5,6,9,0.75));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148,178,220,0.12);
+}
+
+/* Holographic sheen sweep on hover */
+.holo-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.holo-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(34,211,238,0.12), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+  pointer-events: none;
+}
+.holo-sheen:hover::after {
+  left: 130%;
+}
+
+/* Neon gradient border (mask trick) */
+.neon-border {
+  position: relative;
+}
+.neon-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #22D3EE, #A78BFA 55%, transparent 90%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.text-glow-cyan { text-shadow: 0 0 30px rgba(34,211,238,0.45), 0 0 70px rgba(34,211,238,0.2); }
+.text-glow-brass { text-shadow: 0 0 30px rgba(212,167,61,0.4); }
+.text-glow-violet { text-shadow: 0 0 30px rgba(167,139,250,0.4); }
+
+/* Ledger cells (kept for the dashboard's streak record motif) */
+.ledger-cell {
+  @apply w-6 h-6 rounded-[4px] border border-void-600 bg-void-850/70 transition-all duration-200;
+}
+.ledger-cell--filled {
+  @apply bg-brass-500 border-brass-400;
+  box-shadow: 0 0 12px -1px rgba(212,167,61,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.ledger-cell--sm { @apply w-3.5 h-3.5 rounded-[3px]; }
+@keyframes ledger-fill {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+.ledger-cell--animated { animation: ledger-fill 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+
+.scoreboard-num { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+.dot-divider { @apply flex items-center justify-center gap-1.5 opacity-70; }
+.dot-divider span { @apply block w-1.5 h-1.5 rounded-[2px] bg-neon-cyan/70; }
+
+/* Terminal cursor */
+.term-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  background: #22D3EE;
+  box-shadow: 0 0 8px rgba(34,211,238,0.8);
+  vertical-align: text-bottom;
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Glitch effect for the hero headline */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.glitch:hover::before {
+  color: #22D3EE;
+  opacity: 0.7;
+  animation: glitch-shift 0.35s steps(2, end) 1;
+  clip-path: inset(0 0 60% 0);
+}
+.glitch:hover::after {
+  color: #A78BFA;
+  opacity: 0.7;
+  animation: glitch-shift-2 0.35s steps(2, end) 1;
+  clip-path: inset(40% 0 0 0);
+}
+@keyframes glitch-shift {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-3px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes glitch-shift-2 {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Radar sweep */
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(34,211,238,0.35), transparent 30%);
+  animation: spin-slow 4s linear infinite;
+  mix-blend-mode: screen;
+}
